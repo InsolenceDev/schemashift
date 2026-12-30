@@ -1,6 +1,6 @@
 import base from '../examples/base.yaml'
 import proposed from '../examples/proposed.yaml'
-import { formatReport, headline, valueText } from './report.js'
+import { formatReport, headline, json, valueText } from './report.js'
 
 const $ = (id) => document.getElementById(id)
 const sample = [
@@ -201,13 +201,12 @@ function select(index, scroll = false, focus = false) {
     const pre = $(key).querySelector('pre')
     pre.replaceChildren()
     if (Array.isArray(node.value) && node.value.length > 0 && node.value.length <= 1000) {
-      const unchanged = new Set(
-        Array.isArray(other.value) ? other.value.map((v) => JSON.stringify(v)) : [],
-      )
+      const unchanged = new Set(Array.isArray(other.value) ? other.value.map((v) => json(v)) : [])
       for (const value of node.value) {
         const line = document.createElement('span')
-        const changed = !unchanged.has(JSON.stringify(value))
-        line.textContent = (changed ? (i ? '+ ' : '− ') : '  ') + JSON.stringify(value)
+        const token = json(value)
+        const changed = !unchanged.has(token)
+        line.textContent = (changed ? (i ? '+ ' : '− ') : '  ') + token
         if (changed) line.className = 'delta'
         pre.append(line)
       }

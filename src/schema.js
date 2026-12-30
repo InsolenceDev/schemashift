@@ -1,6 +1,7 @@
 import { child, invalid, mapping, object } from './parse.js'
 
 export function canonical(value) {
+  if (typeof value === 'bigint') return value.toString()
   if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']'
   if (object(value))
     return (
@@ -65,6 +66,7 @@ const subset = (narrow, wide) => {
 const accepts = (narrow, wide) =>
   wide.includes('any') ||
   narrow.every((v) => wide.includes(v) || (v === 'integer' && wide.includes('number')))
+const numeric = (value) => typeof value === 'number' || typeof value === 'bigint'
 
 const limits = {
   minLength: 1,
@@ -184,8 +186,8 @@ function compareFields(ctx, a, b, trail, visited) {
       const other = (hasNext ? a : b).value.additionalProperties
       const breaks = other === false && hasNext !== request
       const typedMap = object(other)
-        // Presence alone says nothing about values previously covered by a map.
-        if (was !== now && !breaks && !typedMap) continue
+      // Presence alone says nothing about values previously covered by a map.
+      if (was !== now && !breaks && !typedMap) continue
       const extension =
         request === hasNext &&
         (hasNext ? old : next).value === undefined &&
@@ -337,11 +339,12 @@ export function compareSchema(ctx, left, right, trail = '$', visited = new Set()
     const boolean =
       k === 'uniqueItems' ||
       (k.startsWith('exclusive') && [x, y].some((v) => typeof v === 'boolean'))
-    if (boolean && !x && !y && [x, y].every((v) => typeof v !== 'number')) continue
-    const mixed = boolean && [x, y].some((v) => typeof v === 'number')
+    const mixed = boolean && [x, y].some(numeric)
+    if (boolean && !x && !y && !mixed) continue
+    // Relational operators compare BigInt and Number without a lossy conversion.
     const tighter = boolean
       ? y === true
-      : y !== undefined && (x === undefined || (y - x) * sign > 0)
+      : y !== undefined && (x === undefined || (sign > 0 ? y > x : y < x))
     const level = mixed ? 'review' : classify(!tighter, tighter)
     report(
       level,

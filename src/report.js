@@ -1,5 +1,19 @@
+// Emit exact integer tokens. Quoting them would conflate enum numbers with strings.
+export function json(value, space) {
+  return JSON.stringify(
+    value,
+    (_, item) => {
+      if (typeof item !== 'bigint') return item
+      if (!JSON.rawJSON)
+        throw new Error('Use a browser with JSON.rawJSON support or the CLI for large integers')
+      return JSON.rawJSON(item.toString())
+    },
+    space,
+  )
+}
+
 export function valueText(value) {
-  return typeof value === 'string' ? value : JSON.stringify(value)
+  return typeof value === 'string' ? value : json(value)
 }
 
 export function headline(report) {
@@ -22,7 +36,7 @@ function markdown(input) {
 }
 
 export function formatReport(report, format = 'text') {
-  if (format === 'json') return JSON.stringify(report, null, 2) + '\n'
+  if (format === 'json') return json(report, 2) + '\n'
   const md = format === 'markdown'
   const render = md ? markdown : plain
   const lines = [

@@ -127,6 +127,61 @@ test('Const, nulls, numbers and object values preserve JSON identity without rel
   ])
 })
 
+test('Adjacent large enum values remain distinct in JSON, YAML and exported reports', () => {
+  const json = spec({ response: { type: 'integer', enum: [0] } }).replace(
+    '[0]',
+    '[9007199254740992]',
+  )
+  const yaml = `openapi: 3.1.0
+paths:
+  /orders:
+    post:
+      responses:
+        200:
+          description: Order
+          content:
+            application/json:
+              schema: {type: integer, enum: [9007199254740992]}`
+  assert.deepEqual(compare(json, yaml).findings, [])
+  for (const source of [json, yaml]) {
+    const report = compare(source, source.replace('9007199254740992', '9007199254740993'))
+    assert.equal(report.counts.breaking, 1)
+    assert.equal(report.findings[0].rule, 'enum')
+    assert.equal(shouldFail(report, 'breaking'), true)
+    for (const format of ['text', 'markdown', 'json']) {
+      assert.match(formatReport(report, format), /9007199254740992[^]*9007199254740993/)
+    }
+    const exported = JSON.parse(formatReport(report, 'json'), (_, value, context) =>
+      typeof value === 'number' && !Number.isSafeInteger(value) ? BigInt(context.source) : value,
+    )
+    assert.deepEqual(exported.findings[0].after.value, [9007199254740993n])
+  }
+  assert.equal(
+    compare(json, json.replace('[9007199254740992]', '["9007199254740992"]')).counts.breaking,
+    1,
+  )
+})
+
+test('Int64 bounds compare by direction across integer and floating-point values', () => {
+  const body = (min, max) =>
+    spec({
+      request: { minimum: JSON.rawJSON(min), maximum: JSON.rawJSON(max) },
+      response: { minimum: JSON.rawJSON(min), maximum: JSON.rawJSON(max) },
+    })
+  const all = body('-9223372036854775808', '9223372036854775807')
+  assert.deepEqual(compare(all, all).findings, [])
+  for (const next of [body('-9223372036854775807', '9223372036854775806'), body('-1.5', '0')]) {
+    const report = compare(all, next)
+    assert.deepEqual(report.counts, { breaking: 2, compatible: 2, review: 0 })
+    for (const finding of report.findings)
+      assert.equal(
+        finding.severity,
+        finding.scope.startsWith('Request') ? 'breaking' : 'compatible',
+      )
+  }
+  assert.throws(() => compare(all, body('0', '9.223372036854776e18')), /integer literal/)
+})
+
 test('A const constrains an enum on the same schema in both directions', () => {
   const options = { enum: ['draft', 'sent', null] }
   const constrained = { ...options, const: null }

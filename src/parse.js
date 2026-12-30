@@ -52,8 +52,18 @@ function index(node, pointer, doc, counter, depth = 0, key = node) {
     }
   } else if (isSeq(node)) {
     node.items.forEach((item, i) => index(item, pointer + '/' + i, doc, counter, depth + 1))
-  } else if (typeof node?.value === 'number' && !Number.isFinite(node.value)) {
-    throw new Error('Use finite numbers')
+  } else if (typeof node?.value === 'bigint') {
+    // Keep ordinary integers interchangeable with decimals such as 1.0.
+    const n = Number(node.value)
+    if (Number.isSafeInteger(n)) node.value = n
+  } else if (typeof node?.value === 'number') {
+    if (!Number.isFinite(node.value)) throw new Error('Use finite numbers')
+    if (Math.abs(node.value) > Number.MAX_SAFE_INTEGER)
+      throw new Error(
+        'Line ' +
+          doc.lines.get(pointer) +
+          ' — Write large numbers as an integer literal without a decimal point or exponent',
+      )
   }
 }
 
@@ -67,6 +77,7 @@ export function parseSpec(source, name = 'Document') {
     const counter = new LineCounter()
     const yaml = parseDocument(source, {
       lineCounter: counter,
+      intAsBigInt: true,
       prettyErrors: false,
       uniqueKeys: false,
     })

@@ -110,11 +110,30 @@ await run(async ({ page, get, click, download, fit, scan }) => {
   assert.equal(await get('more').isVisible(), false)
   await fit(1360)
   await click('edit')
-  await click('reset')
-  assert.equal(
-    await get('base').inputValue(),
-    (await readFile('examples/base.yaml', 'utf8')).replaceAll('\r\n', '\n'),
+  const sample = await readFile('examples/base.yaml', 'utf8')
+  const withId = (id) =>
+    sample.replace('id: { type: string }', 'id: { type: integer, enum: [' + id + '] }')
+  await get('base').fill(withId('9007199254740992'))
+  await get('proposed').fill(withId('9007199254740993'))
+  await click('compare')
+  await waitForResult()
+  assert.equal(await rows.count(), 1)
+  assert.equal(await field('severity'), 'Breaking')
+  assert.equal(await get('before').locator('.delta').textContent(), '− 9007199254740992')
+  assert.equal(await get('after').locator('.delta').textContent(), '+ 9007199254740993')
+  await get('search').fill('9007199254740993')
+  assert.equal(await rows.count(), 1)
+  await click('export')
+  const exact = (await download('json')).bytes.toString()
+  assert.match(exact, /\[\s*9007199254740992\s*\][^]*\[\s*9007199254740993\s*\]/)
+  await click('export')
+  assert.match(
+    (await download('markdown')).bytes.toString(),
+    /9007199254740992[^]*9007199254740993/,
   )
+  await click('edit')
+  await click('reset')
+  assert.equal(await get('base').inputValue(), sample.replaceAll('\r\n', '\n'))
   await click('compare')
   await waitForResult()
   assert.equal(await rows.count(), 8)

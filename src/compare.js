@@ -1,5 +1,6 @@
 import { child, invalid, location, mapping, parseSpec, resolve } from './parse.js'
 import { canonical, compareSchema, summary } from './schema.js'
+import { json } from './report.js'
 
 const methods = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace']
 export const severities = ['breaking', 'review', 'compatible']
@@ -343,7 +344,7 @@ export function compare(before, after, names = ['Baseline', 'Candidate']) {
         before: { ...location(x), value: from ?? (from === null ? null : 'Unset') },
         after: { ...location(y), value: to ?? (to === null ? null : 'Unset') },
       }
-      reportSize += JSON.stringify(finding).length
+      reportSize += json(finding).length
       if (reportSize > 8 * 1024 * 1024)
         throw new Error('Report is too large. Split the API into smaller documents.')
       findings.push(finding)

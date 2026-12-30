@@ -37,6 +37,20 @@ test('Pipe one input, use JSON for automation, and opt out of the gate', () => {
   assert.equal(report.candidate.name, 'proposed.yaml')
 })
 
+test('The gate reports an exact int64 request limit and rejects ambiguous notation', () => {
+  const change = (min) => source.replace('minimum: 1, maximum: 100', 'minimum: ' + min)
+  const args = [baseline, '-', '--format', 'json']
+  const { status, stdout, stderr } = cli(args, change('9223372036854775807'))
+  assert.equal(status, 1)
+  assert.equal(stderr, '')
+  assert.match(stdout, /"value": 9223372036854775807\s*\}/)
+  assert.equal(JSON.parse(stdout).counts.breaking, 1)
+  const error = cli([...args, '--fail-on', 'never'], change('9.223372036854776e18'))
+  assert.equal(error.status, 2)
+  assert.equal(error.stdout, '')
+  assert.match(error.stderr, /stdin.*Line \d+.*integer literal/)
+})
+
 test('Review-only change passes by default and fails the stricter gate', () => {
   const next = source.replace('getOrder', 'readOrder')
   assert.equal(cli([baseline, '-'], next).status, 0)
@@ -66,7 +80,10 @@ test('Invalid syntax, invalid options, missing file and repeated stdin exit 2', 
 })
 
 test('Help is standalone and cannot bypass a comparison or a threshold', () => {
-  for (const args of [[baseline, proposed, '--help'], ['-h', '--fail-on=breaking']]) {
+  for (const args of [
+    [baseline, proposed, '--help'],
+    ['-h', '--fail-on=breaking'],
+  ]) {
     const { status, stdout, stderr } = cli(args)
     assert.equal(status, 2)
     assert.equal(stdout, '')
