@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2f6fa" />
+    <meta
+      name="description"
+      content="Catch breaking changes before you ship. Compare two OpenAPI 3.0 or 3.1 files, inspect source locations, and export a report. Your specs stay on this device."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Schemashift · OpenAPI compatibility checker</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./app.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap mast">
+        <div class="brand"><img src="./icon.svg" alt="" width="38" height="38" />Schemashift</div>
+        <div class="tag">OpenAPI compatibility</div>
+        <nav aria-label="Resources">
+          <button id="cli" class="link"><i data-icon="SquareTerminal"></i> CLI guide</button>
+          <a
+            class="link"
+            href="https://github.com/InsolenceDev/schemashift"
+            aria-label="GitHub repository"
+            ><i data-icon="Github"></i><span>GitHub</span></a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript>Enable JavaScript to compare OpenAPI documents.</noscript>
+      <div class="summary">
+        <div class="heading">
+          <div class="heading-line">
+            <h1 id="title">Compare OpenAPI specs</h1>
+            <span class="sample" id="sample" hidden>Example</span>
+          </div>
+          <div class="sources" hidden id="sources">
+            <button id="left" class="file-link">
+              <i data-icon="FileCode"></i><span></span><b></b>
+            </button>
+            <button
+              id="reverse"
+              class="icon-only"
+              aria-label="Reverse comparison"
+              title="Reverse comparison"
+            >
+              <i data-icon="ArrowLeftRight"></i>
+            </button>
+            <button id="right" class="file-link">
+              <i data-icon="FileCode"></i><span></span><b></b>
+            </button>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="edit" class="primary"><i data-icon="FilePenLine"></i> Edit specs</button>
+          <button id="export" class="secondary" disabled>
+            <i data-icon="Download"></i> Export<span class="wide"> report</span>
+          </button>
+        </div>
+      </div>
+      <p id="app-error" role="alert" hidden></p>
+      <p role="status" id="status" class="sr-only"></p>
+      <div id="report" hidden>
+        <div class="toolbar">
+          <div class="filters" role="group" aria-label="Filter findings by severity">
+            <button data-filter="all" aria-pressed="true">All <b></b></button>
+            <button data-filter="breaking" class="breaking">
+              <i data-icon="CircleX"></i>Breaking <b></b>
+            </button>
+            <button data-filter="review" class="review">
+              <i data-icon="CircleAlert"></i>Review <b></b>
+            </button>
+            <button data-filter="compatible" class="compatible">
+              <i data-icon="CircleCheck"></i>Compatible <b></b>
+            </button>
+          </div>
+          <label class="search"
+            ><i data-icon="Search"></i
+            ><input
+              type="search"
+              id="search"
+              aria-label="Search findings"
+              placeholder="Search paths, fields, rules…"
+          /></label>
+        </div>
+        <div class="workspace">
+          <section class="results" aria-label="Findings">
+            <div id="list"></div>
+            <button id="more" class="link" hidden>
+              Show more findings <i data-icon="ChevronDown"></i>
+            </button>
+            <p id="empty" hidden></p>
+          </section>
+          <section id="inspector" aria-label="Selected finding" tabindex="-1">
+            <div class="inspector-top">
+              <span class="severity" id="severity"></span>
+              <div class="pager">
+                <span id="position"></span>
+                <button id="prev" class="icon-only" aria-label="Previous finding">
+                  <i data-icon="ChevronLeft"></i>
+                </button>
+                <button id="next" class="icon-only" aria-label="Next finding">
+                  <i data-icon="ChevronRight"></i>
+                </button>
+              </div>
+            </div>
+            <div class="detail">
+              <p id="route"></p>
+              <h2 id="finding"></h2>
+              <p id="scope"></p>
+              <div class="difference">
+                <div class="side" id="before">
+                  <h3>Before</h3>
+                  <pre></pre>
+                  <button id="source-before">
+                    <i data-icon="FileCode"></i><span></span><i data-icon="ArrowUpRight"></i>
+                  </button>
+                </div>
+                <div class="side" id="after">
+                  <h3>After</h3>
+                  <pre></pre>
+                  <button id="source-after">
+                    <i data-icon="FileCode"></i><span></span><i data-icon="ArrowUpRight"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="impact">
+                <h3>Client impact</h3>
+                <p id="impact"></p>
+              </div>
+              <details id="pointers">
+                <summary>JSON pointers</summary>
+                <p>Before <code id="pointer-before"></code></p>
+                <p>After <code id="pointer-after"></code></p>
+              </details>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="wrap">
+      <span><i data-icon="LockKeyhole"></i> Specs stay on this device</span>
+      <div>
+        <a href="https://github.com/InsolenceDev/schemashift#coverage-and-limits"
+          >Coverage &amp; limits</a
+        >
+        <a href="./credits.txt">Licenses</a>
+      </div>
+    </footer>
+    <template id="row">
+      <button class="row">
+        <span class="marker"></span>
+        <span class="row-body"
+          ><strong></strong><span class="endpoint"><b></b><span></span></span
+        ></span>
+        <i data-icon="ChevronRight"></i>
+      </button>
+    </template>
+    <dialog id="editor" aria-labelledby="edit-heading">
+      <div class="dialog-title">
+        <h2 id="edit-heading">Compare OpenAPI specs</h2>
+        <button class="icon-only close" aria-label="Close editor"><i data-icon="X"></i></button>
+      </div>
+      <p class="hint">
+        Paste or open two OpenAPI 3.0 or 3.1 files. Use JSON or YAML up to 2 MiB each with local
+        references.
+      </p>
+      <div class="editors">
+        <div class="editor">
+          <div class="edit-head">
+            <label for="base">Baseline</label
+            ><button id="load-base" class="link"><i data-icon="FileUp"></i> Open file</button>
+          </div>
+          <input type="file" hidden id="file-base" accept=".yaml,.yml,.json" />
+          <div class="filename" id="name-base"></div>
+          <textarea
+            id="base"
+            autofocus
+            spellcheck="false"
+            autocapitalize="off"
+            placeholder="Paste the current contract"
+          ></textarea>
+        </div>
+        <div class="editor">
+          <div class="edit-head">
+            <label for="proposed">Candidate</label
+            ><button id="load-proposed" class="link"><i data-icon="FileUp"></i> Open file</button>
+          </div>
+          <input type="file" hidden id="file-proposed" accept=".yaml,.yml,.json" />
+          <div class="filename" id="name-proposed"></div>
+          <textarea
+            id="proposed"
+            spellcheck="false"
+            autocapitalize="off"
+            placeholder="Paste the proposed contract"
+          ></textarea>
+        </div>
+      </div>
+      <p role="alert" id="error" hidden></p>
+      <div class="dialog-actions">
+        <button id="reset" class="link"><i data-icon="RotateCcw"></i> Load example</button>
+        <button id="cancel" class="secondary close">Cancel</button>
+        <button id="compare" class="primary">Compare</button>
+      </div>
+    </dialog>
+    <dialog id="download" aria-labelledby="download-heading">
+      <div class="dialog-title">
+        <h2 id="download-heading">Export report</h2>
+        <button class="icon-only close" aria-label="Close export"><i data-icon="X"></i></button>
+      </div>
+      <p id="included"></p>
+      <p class="hint">
+        Reports include filenames, paths and changed values. Review before sharing.
+      </p>
+      <div class="dialog-actions">
+        <button class="secondary" id="json"><i data-icon="FileJson"></i> JSON</button
+        ><button class="primary" id="markdown"><i data-icon="FileText"></i> Markdown</button>
+      </div>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guide-heading">
+      <div class="dialog-title">
+        <h2 id="guide-heading">Run in CI</h2>
+        <button class="icon-only close" aria-label="Close guide"><i data-icon="X"></i></button>
+      </div>
+      <p>
+        Use Node.js 24 and run these commands from a checkout of
+        <a href="https://github.com/InsolenceDev/schemashift">Schemashift</a>.
+      </p>
+      <pre>
+npm ci --ignore-scripts --omit=dev
+node bin/schemashift.js examples/base.yaml examples/proposed.yaml --format markdown --fail-on breaking</pre
+      >
+      <p>
+        The example exits with <b>1</b> for four breaking changes. Replace the filenames with your
+        own specs. Invalid input exits with <b>2</b> and a passing check exits with <b>0</b>.
+      </p>
+      <p>
+        Set <code>--fail-on review</code> to include manual checks, or
+        <code>--fail-on never</code> to report findings without blocking a build.
+      </p>
+      <a class="link" href="https://github.com/InsolenceDev/schemashift#use-in-ci"
+        >See CI example <i data-icon="ArrowUpRight"></i
+      ></a>
+    </dialog>
+  </body>
+</html>
