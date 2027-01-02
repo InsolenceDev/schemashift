@@ -1,10 +1,31 @@
-# Schemashift
+<p align="center">
+  <img src="docs/hero.svg" alt="schemashift — Check OpenAPI 3.0 and 3.1 request and response compatibility in a browser or CI" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/InsolenceDev/schemashift/actions/workflows/pages.yml">
+    <img src="https://github.com/InsolenceDev/schemashift/actions/workflows/pages.yml/badge.svg" alt="CI status" />
+  </a>
+  <a href="https://insolencedev.github.io/schemashift/">
+    <img src="https://img.shields.io/badge/live%20demo-openapi%20checker-2563eb?style=flat-square" alt="Live OpenAPI Checker" />
+  </a>
+  <a href="https://github.com/InsolenceDev/schemashift/releases/tag/v1.0.0">
+    <img src="https://img.shields.io/badge/release-v1.0.0-38bdf8?style=flat-square" alt="Release v1.0.0" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square" alt="MIT License" />
+  </a>
+</p>
 
 Find out which existing clients an OpenAPI change could break. Compare two YAML or JSON files, jump to the source lines behind each change, and use the same rules to block a release in CI.
 
-[Open the checker](https://insolencedev.github.io/schemashift/) · [Try the sample files](examples/) · [View test runs](https://github.com/InsolenceDev/schemashift/actions/workflows/pages.yml)
+[Open the checker](https://insolencedev.github.io/schemashift/) · [Desktop preview](docs/preview.png) · [Mobile preview](docs/mobile.png) · [Try the sample files](examples/) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [View test runs](https://github.com/InsolenceDev/schemashift/actions/workflows/pages.yml)
 
-[![A selected response enum change in Schemashift. The proposed Orders API adds a refunded state that an existing reader may reject.](docs/preview.png)](https://insolencedev.github.io/schemashift/)
+<p align="center">
+  <a href="https://insolencedev.github.io/schemashift/">
+    <img src="docs/demo.gif" alt="Recorded Schemashift browser inspector showing breaking OpenAPI changes, jumping directly to proposed.yaml line 64, filtering severities, and reversing comparison direction for rollback checks." width="900" />
+  </a>
+</p>
 
 ## Try it locally
 

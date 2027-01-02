@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="schemashift — Check OpenAPI 3.0 and 3.1 request and response compatibility in a browser or CI">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1200" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060c19" />
+      <stop offset="52%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#0a162d" />
+    </linearGradient>
+    <radialGradient id="glow-blue" cx="18%" cy="22%" r="54%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-rose" cx="84%" cy="68%" r="48%">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid-pat" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#94a3b8" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, Consolas, monospace; }
+      .break-pulse { animation: breakBeat 2.2s ease-in-out infinite; }
+      .diff-flow { stroke-dasharray: 6 10; animation: flowDash 1.6s linear infinite; }
+      .diff-row { animation: diffGlow 2.4s ease-in-out infinite; }
+      .line-dot { animation: dotPulse 2.4s ease-in-out infinite; }
+      @keyframes breakBeat {
+        0%, 100% { opacity: 0.78; stroke-opacity: 0.55; }
+        50% { opacity: 1; stroke-opacity: 1; }
+      }
+      @keyframes flowDash {
+        from { stroke-dashoffset: 32; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes diffGlow {
+        0%, 100% { fill-opacity: 0.65; stroke-opacity: 0.45; }
+        50% { fill-opacity: 1; stroke-opacity: 1; }
+      }
+      @keyframes dotPulse {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .break-pulse, .diff-flow, .diff-row, .line-dot {
+          animation: none !important;
+        }
+      }
+    </style>
+  </defs>
+
+  <!-- Dark card shell -->
+  <rect width="1200" height="340" rx="18" fill="url(#bg-grad)" />
+  <rect width="1200" height="340" rx="18" fill="url(#grid-pat)" />
+  <rect width="1200" height="340" rx="18" fill="url(#glow-blue)" />
+  <rect width="1200" height="340" rx="18" fill="url(#glow-rose)" />
+  <rect x="1" y="1" width="1198" height="338" rx="17" fill="none" stroke="#1e293b" stroke-width="2" />
+
+  <!-- Left brand column -->
+  <g transform="translate(44, 40)">
+    <!-- Emblem matching src/icon.svg -->
+    <g transform="scale(1.2)">
+      <rect width="40" height="40" rx="11" fill="#164ed4" />
+      <g stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none">
+        <path d="M8 12h6c7 0 5 16 12 16h6m-5-5 5 5-5 5" stroke="#97efdd" />
+        <path d="M8 28h6c7 0 5-16 12-16h6m-5-5 5 5-5 5" stroke="#ffffff" />
+      </g>
+    </g>
+
+    <text x="64" y="19" class="mono" font-size="12" font-weight="700" letter-spacing="1.4" fill="#60a5fa">OPENAPI 3.0 &amp; 3.1 COMPATIBILITY</text>
+    <text x="64" y="40" class="mono" font-size="12" font-weight="600" fill="#94a3b8">Node 24+ · YAML &amp; JSON · CI Gate · MIT</text>
+
+    <text x="0" y="106" class="sans" font-size="48" font-weight="800" letter-spacing="-1.2" fill="#f8fafc">schemashift</text>
+    <text x="0" y="138" class="sans" font-size="15.5" font-weight="500" fill="#cbd5e1">Catch client-breaking OpenAPI request &amp; response changes,</text>
+    <text x="0" y="161" class="sans" font-size="15.5" font-weight="500" fill="#cbd5e1">jump to exact source lines, and block risky PRs in CI.</text>
+
+    <!-- Feature pills -->
+    <g class="mono" font-size="12" font-weight="600">
+      <rect x="0" y="184" width="242" height="30" rx="8" fill="#0e1f3d" stroke="#3b82f6" stroke-opacity="0.6" />
+      <text x="121" y="203" text-anchor="middle" fill="#93c5fd">Directional Schema Rules</text>
+
+      <rect x="254" y="184" width="242" height="30" rx="8" fill="#0a2526" stroke="#2dd4bf" stroke-opacity="0.55" />
+      <text x="375" y="203" text-anchor="middle" fill="#5eead4">Exact Line Jump-to-Spec</text>
+
+      <rect x="0" y="224" width="242" height="30" rx="8" fill="#27121d" stroke="#fb7185" stroke-opacity="0.55" />
+      <text x="121" y="243" text-anchor="middle" fill="#fda4af">--fail-on breaking</text>
+
+      <rect x="254" y="224" width="242" height="30" rx="8" fill="#0b2620" stroke="#34d399" stroke-opacity="0.55" />
+      <text x="375" y="243" text-anchor="middle" fill="#6ee7b7">Local Web Worker UI</text>
+    </g>
+  </g>
+
+  <!-- Right animated OpenAPI breaking-change diff inspector -->
+  <g transform="translate(572, 34)">
+    <rect x="0" y="0" width="584" height="264" rx="14" fill="#0a1324" stroke="#1e3a6d" stroke-width="1.5" />
+    <text x="18" y="27" class="mono" font-size="11.5" font-weight="700" letter-spacing="1.0" fill="#93c5fd">GET /orders/{id} · RESPONSE 200</text>
+    <rect class="break-pulse" x="424" y="11" width="142" height="23" rx="11.5" fill="#2d121f" stroke="#fb7185" stroke-width="1.2" />
+    <text x="495" y="26.5" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#fda4af">BREAKING · EXIT 1</text>
+
+    <!-- Finding heading -->
+    <text x="18" y="55" class="sans" font-size="16" font-weight="700" fill="#f8fafc">$.status values expanded</text>
+    <text x="566" y="54" text-anchor="end" class="mono" font-size="11" fill="#64748b">#/components/schemas/Order</text>
+
+    <!-- Side-by-side Before / After diff cards -->
+    <!-- Before -->
+    <rect x="18" y="68" width="252" height="122" rx="9" fill="#0f1b33" stroke="#223659" />
+    <text x="30" y="88" class="mono" font-size="11" font-weight="700" fill="#94a3b8">Before · base.yaml:66</text>
+    <line x1="18" y1="96" x2="270" y2="96" stroke="#1e2f4f" />
+    <text x="34" y="116" class="mono" font-size="12" fill="#cbd5e1">"queued"</text>
+    <text x="34" y="136" class="mono" font-size="12" fill="#cbd5e1">"paid"</text>
+    <text x="34" y="156" class="mono" font-size="12" fill="#cbd5e1">"shipped"</text>
+    <text x="34" y="178" class="mono" font-size="10.5" fill="#64748b">3 known enum values</text>
+
+    <!-- Animated connector between Before and After -->
+    <line x1="274" y1="129" x2="306" y2="129" stroke="#3b82f6" stroke-opacity="0.3" stroke-width="2.5" />
+    <line class="diff-flow" x1="274" y1="129" x2="306" y2="129" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round" />
+    <polygon points="304,124 312,129 304,134" fill="#fb7185" />
+
+    <!-- After -->
+    <rect x="314" y="68" width="252" height="122" rx="9" fill="#0f1b33" stroke="#2a4878" />
+    <text x="326" y="88" class="mono" font-size="11" font-weight="700" fill="#93c5fd">After · proposed.yaml:64</text>
+    <line x1="314" y1="96" x2="566" y2="96" stroke="#1e2f4f" />
+    <text x="330" y="116" class="mono" font-size="12" fill="#cbd5e1">"queued"</text>
+    <text x="330" y="136" class="mono" font-size="12" fill="#cbd5e1">"paid"</text>
+    <text x="330" y="156" class="mono" font-size="12" fill="#cbd5e1">"shipped"</text>
+    <!-- Pulsing breaking addition highlight -->
+    <rect class="diff-row" x="322" y="163" width="236" height="22" rx="5" fill="#0e3a2d" stroke="#fb7185" stroke-width="1.2" />
+    <rect x="322" y="163" width="4" height="22" rx="2" fill="#fb7185" />
+    <text x="334" y="178" class="mono" font-size="12" font-weight="700" fill="#6ee7b7">+ "refunded"</text>
+    <circle class="line-dot" cx="546" cy="174" r="3.5" fill="#fb7185" />
+
+    <!-- Severity counts bar -->
+    <g transform="translate(18, 202)" class="mono" font-size="11" font-weight="700">
+      <rect x="0" y="0" width="114" height="24" rx="6" fill="#2a121f" stroke="#fb7185" stroke-opacity="0.55" />
+      <text x="57" y="15.5" text-anchor="middle" fill="#fda4af">4 Breaking</text>
+
+      <rect x="124" y="0" width="98" height="24" rx="6" fill="#271e0f" stroke="#f59e0b" stroke-opacity="0.55" />
+      <text x="173" y="15.5" text-anchor="middle" fill="#fde68a">1 Review</text>
+
+      <rect x="232" y="0" width="124" height="24" rx="6" fill="#0b2820" stroke="#34d399" stroke-opacity="0.55" />
+      <text x="294" y="15.5" text-anchor="middle" fill="#6ee7b7">3 Compatible</text>
+
+      <text x="548" y="15.5" text-anchor="end" font-weight="500" fill="#94a3b8">Orders API 1.8 -&gt; 2.0</text>
+    </g>
+
+    <text x="18" y="250" class="mono" font-size="11" fill="#94a3b8">$ schemashift examples/base.yaml examples/proposed.yaml</text>
+  </g>
+
+  <!-- Footer strip -->
+  <text x="44" y="320" class="mono" font-size="12" fill="#64748b">github.com/InsolenceDev/schemashift · OpenAPI 3.0 &amp; 3.1 · Source-Line Inspector · MIT</text>
+</svg>
